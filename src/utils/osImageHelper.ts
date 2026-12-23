@@ -1,3 +1,5 @@
+import { resolveAssetPath } from "./assetPath";
+
 /**
  * OS Image Helper - 根据字符串匹配返回操作系统图像路径
  */
@@ -54,7 +56,7 @@ const osConfigs: OSConfig[] = [
   {
     name: "Windows",
     image: "/assets/logo/os-windows.svg",
-    keywords: ["windows", "win", "microsoft", "ms"],
+    keywords: ["windows", "win", "microsoft"],
   },
   {
     name: "Arch Linux",
@@ -185,6 +187,31 @@ const defaultOSConfig: OSConfig = {
   keywords: ["unknown"],
 };
 
+const SHORT_KEYWORD_MAX_LEN = 4;
+const shortKeywordRegexCache = new Map<string, RegExp>();
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 匹配操作系统关键词：
+ * - 长关键词（> 4 字符）直接子串匹配（如 "openwrt" 匹配 "msm8916-openwrt"）；
+ * - 短关键词（<= 4 字符，如 "win"、"deb"、"arch"、"nix"、"bsd" 等）要求左侧不为字母/数字、
+ *   右侧不为字母，避免在无关单词内部误匹配（如 "darwin" 误命中 "win"、"aarch64" 误命中 "arch"）。
+ */
+function matchesOSKeyword(normalizedInput: string, keyword: string): boolean {
+  if (keyword.length > SHORT_KEYWORD_MAX_LEN) {
+    return normalizedInput.includes(keyword);
+  }
+  let re = shortKeywordRegexCache.get(keyword);
+  if (!re) {
+    re = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(keyword)}(?:$|[^a-z])`);
+    shortKeywordRegexCache.set(keyword, re);
+  }
+  return re.test(normalizedInput);
+}
+
 /**
  * 根据输入字符串查找匹配的操作系统配置
  * @param osString - 操作系统相关的字符串
@@ -200,7 +227,7 @@ function findOSConfig(osString: string): OSConfig {
   // 遍历匹配配置
   for (const config of osConfigs) {
     for (const keyword of config.keywords) {
-      if (normalizedInput.includes(keyword)) {
+      if (matchesOSKeyword(normalizedInput, keyword)) {
         return config;
       }
     }
@@ -216,7 +243,7 @@ function findOSConfig(osString: string): OSConfig {
  * @returns 匹配的操作系统图像路径，如果没有匹配则返回默认图像
  */
 export function getOSImage(osString: string): string {
-  return findOSConfig(osString).image;
+  return resolveAssetPath(findOSConfig(osString).image);
 }
 
 /**
@@ -228,10 +255,10 @@ export function getAllOSImages(): Record<string, string> {
 
   osConfigs.forEach((config) => {
     const key = config.keywords[0]; // 使用第一个关键词作为键
-    imageMap[key] = config.image;
+    imageMap[key] = resolveAssetPath(config.image);
   });
 
-  imageMap.unknown = defaultOSConfig.image;
+  imageMap.unknown = resolveAssetPath(defaultOSConfig.image);
 
   return imageMap;
 }

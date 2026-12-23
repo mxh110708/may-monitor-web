@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nodeStatus, monitoringError } from "../src/utils/monitoringStatus.ts";
+import {
+  buildBillingExpiredAtPayload,
+  formatBillingExpiredAtDate,
+} from "../src/pages/admin/servers/billingExpiry.ts";
 
 test("missing, stale, offline and invalid measurements remain distinct", () => {
   const now = Date.now();
@@ -17,4 +21,14 @@ test("auth failures are separate from service availability", () => {
   assert.equal(monitoringError({ code: -32041 }), "auth_error");
   assert.equal(monitoringError({ status: 401 }), "auth_error");
   assert.equal(monitoringError(new Error("network")), "unreachable");
+});
+
+test("billing edits preserve UTC time, including milliseconds", () => {
+  const original = "2026-12-23T23:02:03.456+08:00";
+  assert.equal(formatBillingExpiredAtDate(original), "2026-12-23");
+  assert.equal(buildBillingExpiredAtPayload("2026-12-23", original), "2026-12-23T15:02:03.456Z");
+  assert.equal(buildBillingExpiredAtPayload("2027-01-31", original), "2027-01-31T15:02:03.456Z");
+  assert.equal(buildBillingExpiredAtPayload("0001-01-01", original), "0001-01-01T00:00:00.000Z");
+  assert.equal(buildBillingExpiredAtPayload("", original), null);
+  assert.equal(formatBillingExpiredAtDate("invalid"), "0001-01-01");
 });

@@ -1,3 +1,4 @@
+import { resolveAssetPath } from "@/utils/assetPath";
 import * as React from "react";
 import { Box } from "@radix-ui/themes";
 import { useTranslation } from "react-i18next";
@@ -72,7 +73,7 @@ const Flag = React.memo(({ flag, size }: FlagProps) => {
   }
 
   // 构建本地图片路径
-  imgSrc = `/assets/flags/${resolvedFlagFileName}.svg`;
+  imgSrc = resolveAssetPath(`/assets/flags/${resolvedFlagFileName}.svg`);
   // 构建 alt 文本和 aria-label
   const { t } = useTranslation();
   altText = t("common.region_flag_alt", { name: resolvedFlagFileName });

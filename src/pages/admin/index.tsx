@@ -3,6 +3,7 @@ import {
   quoteShellArg,
   quoteShellArgs,
 } from "@/utils/shellQuote";
+import { buildBillingExpiredAtPayload, formatBillingExpiredAtDate } from "./servers/billingExpiry";
 import React, { useEffect, useState } from "react";
 import {
   NodeDetailsProvider,
@@ -100,13 +101,27 @@ const Layout = () => {
   const { settings, loading: settingsLoading } = useSettings();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedNodes, setSelectedNodes] = useState<string[]>([]);
-  const filteredNodes = Array.isArray(nodeDetail)
-    ? nodeDetail
-        .filter((node) =>
-          node.name.toLowerCase().includes(searchTerm.toLowerCase())
-        )
-        .sort((a, b) => a.weight - b.weight)
-    : [];
+  const filteredNodes = React.useMemo(() => {
+    if (!Array.isArray(nodeDetail)) return [];
+    const query = searchTerm.trim().toLowerCase();
+    return nodeDetail
+      .filter((node) => {
+        if (!query) return true;
+        return [
+          node.name,
+          node.ipv4,
+          node.ipv6,
+          node.group,
+          node.remark,
+          node.public_remark,
+          node.uuid,
+        ].some(
+          (field) =>
+            typeof field === "string" && field.toLowerCase().includes(query),
+        );
+      })
+      .sort((a, b) => a.weight - b.weight);
+  }, [nodeDetail, searchTerm]);
 
   useEffect(() => {
     const interval = setInterval(() => { refresh() }, 5000);
@@ -2821,6 +2836,7 @@ function DetailView({ node }: { node: NodeDetail }) {
 }
 
 function BillingButton({ node }: { node: NodeDetail }) {
+  const expiredAtInputRef = React.useRef<HTMLInputElement>(null);
   const { t } = useTranslation();
   const { refresh } = useNodeDetails();
   const [open, setOpen] = useState(false);
@@ -2850,9 +2866,7 @@ function BillingButton({ node }: { node: NodeDetail }) {
         (formData.get("billingCycle") as string) || "30"
       );
       const expiredAtValue = (formData.get("expiredAt") as string) || "";
-      const expiredAt = expiredAtValue
-        ? new Date(`${expiredAtValue}T00:00:00Z`).toISOString()
-        : null;
+      const expiredAt = buildBillingExpiredAtPayload(expiredAtValue, node.expired_at);
       const currencyValue = (formData.get("currency") as string) || "$";
 
       await fetch(`/api/admin/client/${node.uuid}/edit`, {
@@ -2937,12 +2951,9 @@ function BillingButton({ node }: { node: NodeDetail }) {
               </label>
             </Flex>
             <TextField.Root
+              ref={expiredAtInputRef}
               name="expiredAt"
-              defaultValue={
-                node.expired_at
-                  ? new Date(node.expired_at).toISOString().slice(0, 10)
-                  : "0001-01-01"
-              }
+              defaultValue={formatBillingExpiredAtDate(node.expired_at)}
               type="date"
             >
               <TextField.Slot side="right">
@@ -2950,9 +2961,7 @@ function BillingButton({ node }: { node: NodeDetail }) {
                   type="button"
                   variant="ghost"
                   onClick={() => {
-                    const dateInput = document.querySelector(
-                      'input[name="expiredAt"]'
-                    ) as HTMLInputElement;
+                    const dateInput = expiredAtInputRef.current;
                     if (dateInput) {
                       const futureDate = new Date();
                       futureDate.setFullYear(futureDate.getFullYear() + 200);

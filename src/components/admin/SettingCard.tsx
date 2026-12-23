@@ -698,7 +698,7 @@ export function SettingCardSelect({
           <Flex direction="row" gap="2" align="center">
             <DropdownMenu.Root>
               <DropdownMenu.Trigger disabled={savingState}>
-                <Button variant="soft" ref={buttonRef}>
+                <Button variant="soft" className="whitespace-nowrap" ref={buttonRef}>
                   {getDisplayText()}
                   <DropdownMenu.TriggerIcon />
                 </Button>
