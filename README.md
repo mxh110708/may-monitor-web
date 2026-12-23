@@ -6,7 +6,7 @@ May Monitor 的默认前端与管理界面：初始化、节点与历史、探�
 
 ## 配套关系
 
-文档基线为 **Web 0.1.0 + Server 0.1.0**。Server 的 `frontend.lock.json` 固定 Web 仓库、提交和 Node 版本；生产使用 Server 发行附件内的已嵌入资源。独立下载 Web 源码或运行 Vite 不会自动安装 Server、创建管理员或配置 Agent。
+文档基线为 **Web 0.1.1 + Server 0.1.1**。Server 的 `frontend.lock.json` 固定 Web 仓库、提交和 Node 版本；生产使用 Server 发行附件内的已嵌入资源。独立下载 Web 源码或运行 Vite 不会自动安装 Server、创建管理员或配置 Agent。
 
 | 页面职责 | 说明 |
 | --- | --- |

@@ -4,7 +4,7 @@ The embedded default frontend and administration UI for May Monitor: setup, node
 
 [简体中文](README.md) · [User guide](docs/USER-GUIDE.zh-CN.md) · [Development](docs/DEVELOPMENT.zh-CN.md) · [Security](SECURITY.md)
 
-The baseline is Web **0.1.0** paired with Server **0.1.0**. The Server's `frontend.lock.json` pins this repository, commit and Node version. Use the frontend embedded in the Server release for production; a Vite instance is not a monitoring backend.
+The baseline is Web **0.1.1** paired with Server **0.1.1**. The Server's `frontend.lock.json` pins this repository, commit and Node version. Use the frontend embedded in the Server release for production; a Vite instance is not a monitoring backend.
 
 The UI distinguishes first-report waiting, offline, stale, invalid, unauthorized and unreachable states. Remote control, terminal/file access, arbitrary SQL and general extensions remain disabled by default in Server. A hidden button is not an authorization boundary. May Status is a separate public theme; administration, setup and recovery keep using this embedded UI.
 

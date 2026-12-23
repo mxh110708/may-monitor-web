@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-23
+
+Search nodes by name, IP, group, remark or UUID. Preserve existing expiry times on date edits. Correct static asset paths, OS icons and narrow-screen settings.
+
 ## 0.1.0-rc.1 — 2026-10-24
 
 Update the locked dependencies and DOMPurify, sanitize remote HTML, isolate plugin frames, synchronize POST mutations and first-run setup headers. Restore the missing onboarding regression entry and permit deterministic build timestamps.
