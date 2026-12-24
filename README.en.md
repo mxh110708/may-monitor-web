@@ -10,6 +10,8 @@ The UI distinguishes first-report waiting, offline, stale, invalid, unauthorized
 
 ## Use
 
+Search by name, IP, group, remark or UUID before creating a node. Reuse the original identity for reinstalls. After fresh host reports appear, verify membership and samples for each probe task. When editing an expiry date, confirm the retained time of day.
+
 Open the configured HTTPS Server, complete private first-run setup and register one real Agent per node. The administrator password, Agent Token, root password and scoped read credential have separate roles. See the [Server operations guide](https://github.com/mxh110708/may-monitor-server/blob/main/docs/OPERATIONS.en.md).
 
 Alerts require explicit rules and a delivery channel. Email additionally needs a private SMTP file; frontend configuration readiness does not prove real inbox delivery. Site icons and managed May Status settings do not require arbitrary HTML or scripts.

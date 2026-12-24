@@ -1,6 +1,6 @@
 # May Monitor Web 使用教程
 
-配套基线：Web／Server 0.1.0。本页描述后台和默认前端；公开 May Status 的卡片、地球及图表设置见[主题教程](https://github.com/mxh110708/may-monitor-theme-status/blob/main/docs/USER-GUIDE.zh-CN.md)。
+配套基线：Web／Server 0.1.1。本页描述后台和默认前端；公开 May Status 的卡片、地球及图表设置见[主题教程](https://github.com/mxh110708/may-monitor-theme-status/blob/main/docs/USER-GUIDE.zh-CN.md)。
 
 ## 登录和初始化
 
@@ -10,13 +10,18 @@
 
 ## 节点和历史
 
-创建节点后为它安装真实 Agent；逐个检查节点身份、实际版本和报告推进。在线只证明当前连接或有效租约，报告过期要单独处理。CPU 百分比、系统负载、内存和累计流量的口径不同，不能用图表轴或零值掩盖缺测。
+可以按名称、IP、分组、备注或 UUID 搜索节点。改到期日期时复核保留的时分，避免把到期时间误解为当日零点。
+
+- 新节点先保存身份，再用独立令牌安装 [Agent](https://github.com/mxh110708/may-monitor-agent/blob/main/docs/OPERATIONS.zh-CN.md)。确认有新指标后，在相应探测任务中核对参与节点。
+- 重装时先确认旧 Agent 离线。搜索原 UUID 并沿用原节点，避免同名新记录割裂历史。
+
+逐个检查节点身份、实际版本和报告推进。在线只证明当前连接或有效租约，报告过期要单独处理。CPU 百分比、系统负载、内存和累计流量的口径不同，不能用图表轴或零值掩盖缺测。
 
 选择历史范围后检查实际时间与粒度。服务端保留策略决定可见数据，不是选择七天就一定有七天。切换任务或来源后旧数据不能当作新监测结果。
 
 ## 探测与告警
 
-先配置明确目标、协议、参与节点和频率，再观察真实样本。ICMP、TCP、HTTP 的测量阶段不同；Server 向某地区探测不代表用户经过代理的完整路径。
+先配置明确目标、协议、参与节点和频率，再观察真实样本。ICMP、TCP、HTTP 的测量阶段不同；指定 Agent 向某地区探测不代表用户经过代理的完整路径。
 
 在「监测与告警」设置离线、延迟、失败率、CPU、内存或磁盘规则。明确节点、任务、阈值、窗口、确认、恢复、冷却和维护静默。默认不启用真实投递；缺失、过期和无效样本不能当作恢复。规则的精确限制见[Server 数据与告警](https://github.com/mxh110708/may-monitor-server/blob/main/docs/MONITORING.zh-CN.md)。
 

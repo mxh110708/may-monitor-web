@@ -4,6 +4,10 @@ May Monitor 的默认前端与管理界面：初始化、节点与历史、探�
 
 [English](README.en.md) · [使用教程](docs/USER-GUIDE.zh-CN.md) · [开发与嵌入](docs/DEVELOPMENT.zh-CN.md) · [安全边界](SECURITY.md)
 
+## 从节点到探测
+
+在后台按名称、IP、分组、备注或 UUID 搜索节点。首次安装先登记节点，重装时复用原 UUID。看到 CPU 和内存数据后，继续检查目标任务是否包含该节点，以及是否已经产生真实样本。详见[节点和历史](docs/USER-GUIDE.zh-CN.md#节点和历史)。
+
 ## 配套关系
 
 文档基线为 **Web 0.1.1 + Server 0.1.1**。Server 的 `frontend.lock.json` 固定 Web 仓库、提交和 Node 版本；生产使用 Server 发行附件内的已嵌入资源。独立下载 Web 源码或运行 Vite 不会自动安装 Server、创建管理员或配置 Agent。

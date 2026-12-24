@@ -4,6 +4,7 @@
 
 - [使用教程](USER-GUIDE.zh-CN.md)：初始化、登录、节点、历史、告警、站点和故障。
 - [开发与 Server 嵌入](DEVELOPMENT.zh-CN.md)：固定 Node、环境、验证和打包。
+- [Server 前端锁](https://github.com/mxh110708/may-monitor-server/blob/main/frontend.lock.json) · [Agent 接入](https://github.com/mxh110708/may-monitor-agent/blob/main/docs/OPERATIONS.zh-CN.md) · [公开主题](https://github.com/mxh110708/may-monitor-theme-status)。
 - [默认站点图标](DEFAULT-SITE-ICON.md)：原图裁剪资源与构建要求。
 - [安全说明](../SECURITY.md)：默认能力及浏览器鉴权／缓存边界。
 - [Server 运维](https://github.com/mxh110708/may-monitor-server/blob/main/docs/OPERATIONS.zh-CN.md)及[英文教程](https://github.com/mxh110708/may-monitor-server/blob/main/docs/OPERATIONS.en.md)。
