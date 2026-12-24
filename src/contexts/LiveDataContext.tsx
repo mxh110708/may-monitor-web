@@ -30,6 +30,10 @@ const sameLiveRecord = (left: LiveRecord, right: LiveRecord) =>
   left.disk.used === right.disk.used &&
   left.network.up === right.network.up &&
   left.network.down === right.network.down &&
+  left.network.period?.used === right.network.period?.used &&
+  left.network.period?.next === right.network.period?.next &&
+  left.network.period?.partial === right.network.period?.partial &&
+  left.network.period?.calibrated === right.network.period?.calibrated &&
   left.network.totalUp === right.network.totalUp &&
   left.network.totalDown === right.network.totalDown &&
   left.connections.tcp === right.connections.tcp &&
@@ -77,8 +81,9 @@ const mergeLiveData = (
       network: {
         up: record.net_out ?? 0,
         down: record.net_in ?? 0,
-        totalUp: record.net_total_out ?? record.net_total_up ?? 0,
-        totalDown: record.net_total_in ?? record.net_total_down ?? 0,
+        period: record.traffic_period,
+        totalUp: record.traffic_period?.up ?? record.net_total_out ?? record.net_total_up ?? 0,
+        totalDown: record.traffic_period?.down ?? record.net_total_in ?? record.net_total_down ?? 0,
       },
       connections: {
         tcp: record.connections ?? 0,

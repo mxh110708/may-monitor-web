@@ -13,6 +13,11 @@ export type NodeDetail = {
   ipv4: string;
   ipv6: string;
   region: string;
+  region_override?: string;
+  traffic_reset?: string;
+  traffic_anchor?: string;
+  traffic_zone?: string;
+  traffic_days?: number;
   mem_total: number;
   swap_total: number;
   disk_total: number;

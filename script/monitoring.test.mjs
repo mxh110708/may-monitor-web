@@ -32,3 +32,26 @@ test("billing edits preserve UTC time, including milliseconds", () => {
   assert.equal(buildBillingExpiredAtPayload("", original), null);
   assert.equal(formatBillingExpiredAtDate("invalid"), "0001-01-01");
 });
+
+import { scheduleFields, trafficPayload, trafficModes, decimalQuota, quotaText } from "../src/pages/admin/servers/traffic.ts";
+
+test("traffic schedule stays independent of expiry and preserves five modes", () => {
+  assert.deepEqual(trafficModes, ["sum", "max", "min", "up", "down"]);
+  const form = scheduleFields({});
+  assert.deepEqual(trafficPayload(form), {traffic_reset: "none"});
+  form.cycle = "monthly";
+  assert.equal(trafficPayload(form), null);
+  form.anchor = "2027-01-05T00:00";
+  form.calibration = "123.45";
+  assert.equal(trafficPayload(form).traffic_calibration, 123450000000);
+  form.cycle = "days";
+  form.days = "0";
+  assert.equal(trafficPayload(form), null);
+  form.days = "28";
+  assert.equal(trafficPayload(form).traffic_days, 28);
+  form.zone = "unknown/not-a-zone";
+  assert.equal(trafficPayload(form), null);
+  assert.equal(decimalQuota("2 TB"), 2e12);
+  assert.equal(decimalQuota("2 TiB"), undefined);
+  assert.equal(quotaText(1e12), "1 TB");
+});

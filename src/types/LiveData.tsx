@@ -25,6 +25,7 @@ export type Record = {
   network: {
     up: number;
     down: number;
+    period?: { used: number; next: string; partial: boolean; calibrated: boolean };
     totalUp: number;
     totalDown: number;
   };

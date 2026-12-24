@@ -3,6 +3,7 @@ import {
   quoteShellArg,
   quoteShellArgs,
 } from "@/utils/shellQuote";
+import { decimalQuota, quotaText, resetCycles, scheduleFields, trafficModes, trafficPayload } from "./servers/traffic";
 import { buildBillingExpiredAtPayload, formatBillingExpiredAtDate } from "./servers/billingExpiry";
 import React, { useEffect, useState } from "react";
 import {
@@ -79,7 +80,6 @@ import Loading from "@/components/loading";
 import Tips from "@/components/ui/tips";
 import {
   SettingCardCollapse,
-  SettingCardSelect,
   SettingCardShortTextInput,
   SettingCardSwitch,
 } from "@/components/admin/SettingCard";
@@ -2373,20 +2373,29 @@ function EditButton({ node }: { node: NodeDetail }) {
   const privateRemarkRef = React.useRef<HTMLTextAreaElement>(null);
   const [hidden, setHidden] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [period, setPeriod] = useState(() => scheduleFields(node));
+  const [region, setRegion] = useState<string>(node.region_override || "");
   const [traffic_limit, setTrafficLimit] = useState(0);
   const [traffic_limit_type, setTrafficLimitType] = useState("sum");
   const [trafficLimitInput, setTrafficLimitInput] = useState("0 B");
   const [trafficLimitInvalid, setTrafficLimitInvalid] = useState(false);
 
   React.useEffect(() => {
+    setPeriod(scheduleFields(node));
+    setRegion(node.region_override || "");
     setHidden(node.hidden);
     setTrafficLimit(node.traffic_limit || 0);
     setTrafficLimitType(node.traffic_limit_type || "sum");
-    setTrafficLimitInput(formatBytes(node.traffic_limit || 0));
+    setTrafficLimitInput(quotaText(node.traffic_limit || 0));
     setTrafficLimitInvalid(false);
-  }, [node.hidden, node.traffic_limit, node.traffic_limit_type]);
+  }, [node, open]);
 
   const save = async () => {
+    const schedule = trafficPayload(period);
+    if (!schedule || (region.trim() && !/^[A-Za-z]{2}$/.test(region.trim()))) {
+      toast.error(t("admin.nodeEdit.invalidPeriod"));
+      return;
+    }
     if (trafficLimitInvalid) {
       toast.error(
         t(
@@ -2409,6 +2418,8 @@ function EditButton({ node }: { node: NodeDetail }) {
           hidden,
           traffic_limit,
           traffic_limit_type,
+          ...schedule,
+          region_override: region.trim().toUpperCase(),
         }),
         headers: {
           "Content-Type": "application/json",
@@ -2449,6 +2460,13 @@ function EditButton({ node }: { node: NodeDetail }) {
               placeholder={t("admin.nodeEdit.namePlaceholder", "请输入名称")}
               ref={nameRef}
             />
+          </div>
+          <div>
+            <label className="block mb-1 text-sm font-medium">
+              {t("admin.nodeEdit.regionOverride")}
+              <TextField.Root mt="1" maxLength={2} placeholder="US" value={region}
+                onChange={(e) => setRegion(e.target.value.toUpperCase())} />
+            </label>
           </div>
           <div>
             <label className="block mb-1 text-sm font-medium text-muted-foreground">
@@ -2517,36 +2535,48 @@ function EditButton({ node }: { node: NodeDetail }) {
             />
           </div>
           <SettingCardCollapse title={t("admin.nodeEdit.trafficLimit")}>
-            <SettingCardSelect
-              bordless
-              title={t("admin.nodeEdit.trafficLimitType")}
-              defaultValue={node.traffic_limit_type || "max"}
-              options={[
-                {
-                  label: t("admin.nodeEdit.trafficLimitType_sum"),
-                  value: "sum",
-                },
-                {
-                  label: t("admin.nodeEdit.trafficLimitType_max"),
-                  value: "max",
-                },
-                {
-                  label: t("admin.nodeEdit.trafficLimitType_min"),
-                  value: "min",
-                },
-                {
-                  label: t("admin.nodeEdit.trafficLimitType_up"),
-                  value: "up",
-                },
-                {
-                  label: t("admin.nodeEdit.trafficLimitType_down"),
-                  value: "down",
-                },
-              ]}
-              OnSave={(value) => {
-                setTrafficLimitType(value);
-              }}
-            />
+            <div className="flex flex-col gap-3 py-2">
+              <label className="flex items-center justify-between gap-3">
+                {t("admin.nodeEdit.trafficLimitType")}
+                <select className="rounded border p-2 bg-[var(--color-panel-solid)]" value={traffic_limit_type}
+                  onChange={e => setTrafficLimitType(e.target.value)}>
+                  {trafficModes.map(mode => <option key={mode} value={mode}>{t("admin.nodeEdit.trafficLimitType_" + mode)}</option>)}
+                </select>
+              </label>
+              <label className="flex items-center justify-between gap-3">
+                {t("admin.nodeEdit.resetCycle")}
+                <select className="rounded border p-2 bg-[var(--color-panel-solid)]" value={period.cycle}
+                  onChange={e => setPeriod({ ...period, cycle: e.target.value, calibration: "" })}>
+                  {resetCycles.map(cycle => <option key={cycle} value={cycle}>{t("admin.nodeEdit.reset_" + cycle)}</option>)}
+                </select>
+              </label>
+              {period.cycle !== "none" && <>
+                {period.cycle === "days" && <label>{t("admin.nodeEdit.resetDays")}
+                  <TextField.Root type="number" min={1} max={3660} step={1} value={period.days}
+                    onChange={e => setPeriod({ ...period, days: e.target.value })} />
+                </label>}
+                <label>{t("admin.nodeEdit.anchor")}
+                  <TextField.Root type="datetime-local" value={period.anchor}
+                    onChange={e => setPeriod({ ...period, anchor: e.target.value })} />
+                </label>
+                <label>{t("admin.nodeEdit.zone")}
+                  <TextField.Root value={period.zone} placeholder="UTC / Asia/Shanghai / America/Los_Angeles"
+                    onChange={e => setPeriod({ ...period, zone: e.target.value })} />
+                </label>
+                <Text size="1" color="gray">{t("admin.nodeEdit.resetHelp")}</Text>
+                <label>{t("admin.nodeEdit.calibration")}
+                  <Flex gap="2">
+                    <TextField.Root className="flex-1" inputMode="decimal" value={period.calibration}
+                      onChange={e => setPeriod({ ...period, calibration: e.target.value })} />
+                    <select aria-label={t("admin.nodeEdit.calibration")} className="rounded border bg-[var(--color-panel-solid)]" value={period.unit}
+                      onChange={e => setPeriod({ ...period, unit: e.target.value })}>
+                      <option>GB</option><option>GiB</option>
+                    </select>
+                  </Flex>
+                </label>
+                <Text size="1" color="gray">{t("admin.nodeEdit.calibrationHelp")}</Text>
+              </>}
+            </div>
             <SettingCardShortTextInput
               bordless
               title={t("admin.nodeEdit.trafficLimit")}
@@ -2556,7 +2586,8 @@ function EditButton({ node }: { node: NodeDetail }) {
               onChange={(e) => {
                 const raw = e.currentTarget.value;
                 setTrafficLimitInput(raw);
-                const bytes = stringToBytes(raw);
+                const decimal = decimalQuota(raw);
+                const bytes = decimal === undefined ? stringToBytes(raw) : decimal;
                 if (bytes === null) {
                   // 解析失败：标记错误，保留原值与用户输入，不静默置 0
                   setTrafficLimitInvalid(true);
@@ -2568,7 +2599,7 @@ function EditButton({ node }: { node: NodeDetail }) {
               onBlur={() => {
                 // 仅在解析成功时规范显示；解析失败时保留原始输入供用户修正
                 if (!trafficLimitInvalid) {
-                  setTrafficLimitInput(formatBytes(traffic_limit));
+                  setTrafficLimitInput(quotaText(traffic_limit));
                 }
               }}
             >
@@ -2869,7 +2900,7 @@ function BillingButton({ node }: { node: NodeDetail }) {
       const expiredAt = buildBillingExpiredAtPayload(expiredAtValue, node.expired_at);
       const currencyValue = (formData.get("currency") as string) || "$";
 
-      await fetch(`/api/admin/client/${node.uuid}/edit`, {
+      const response = await fetch(`/api/admin/client/${node.uuid}/edit`, {
         method: "POST",
         body: JSON.stringify({
           price,
@@ -2882,17 +2913,25 @@ function BillingButton({ node }: { node: NodeDetail }) {
           "Content-Type": "application/json",
         },
       });
+      if (!response.ok) throw new Error("HTTP " + response.status);
       refresh();
       setOpen(false);
     } catch (error) {
-      toast.error("Failed to save billing information:" + error);
+      toast.error(t("admin.nodeEdit.saveError") + " " + String(error));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={next => {
+      if (next) {
+        setAutoRenewal(Boolean(node.auto_renewal));
+        setBillingCycle(String(node.billing_cycle || 0));
+        setCurrency(node.currency || "$");
+      }
+      setOpen(next);
+    }}>
       <Dialog.Trigger>
         <IconButton
           variant="ghost"

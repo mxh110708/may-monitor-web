@@ -68,8 +68,17 @@ const Node = React.memo(
 
   const uploadSpeed = formatBytes(liveData.network.up);
   const downloadSpeed = formatBytes(liveData.network.down);
-  const totalUpload = formatBytes(liveData.network.totalUp);
-  const totalDownload = formatBytes(liveData.network.totalDown);
+  const period = live?.network.period;
+  const trafficBytes = (bytes: number) => {
+    if (bytes >= 1e12) return (bytes / 1e12).toFixed(2) + " TB";
+    if (bytes >= 1e9) return (bytes / 1e9).toFixed(2) + " GB";
+    return bytes >= 1e6 ? (bytes / 1e6).toFixed(2) + " MB" : bytes + " B";
+  };
+  const usage = period ? (basic.traffic_limit > 0 ? period.used * 100 / basic.traffic_limit : 0)
+    : getTrafficPercentage(liveData.network.totalUp, liveData.network.totalDown, basic.traffic_limit, basic.traffic_limit_type ?? "sum");
+  const modeLabel = t("admin.nodeEdit.trafficLimitType_" + (basic.traffic_limit_type ?? "sum"));
+  const totalUpload = trafficBytes(liveData.network.totalUp);
+  const totalDownload = trafficBytes(liveData.network.totalDown);
   if (!live) return (
     <Card className="km-node-card node-card" id={basic.uuid}>
       <Flex direction="column" gap="3">
@@ -199,16 +208,16 @@ const Node = React.memo(
               {formatBytes(basic.disk_total)})
             </Text>
           </Flex>
+          {period && <Text size="1" color="gray">
+            {t("admin.nodeEdit.periodUsage")} {trafficBytes(period.used)}
+            {period.calibrated ? " · " + t("admin.nodeEdit.calibrated") : period.partial ? " · " + t("admin.nodeEdit.partial") : ""}
+            {" · ↻ "}{new Date(period.next).toLocaleString()}
+          </Text>}
           {basic.traffic_limit > 0 ? (
             <Flex justify="between" hidden={isMobile} direction="column">
               <UsageBar
-                label={t("nodeCard.totalTraffic")}
-                value={getTrafficPercentage(
-                  liveData.network.totalUp,
-                  liveData.network.totalDown,
-                  basic.traffic_limit,
-                  basic.traffic_limit_type ?? "sum",
-                )}
+                label={period ? t("admin.nodeEdit.periodUsage") : t("nodeCard.totalTraffic")}
+                value={usage}
                 max={Infinity}
               />
               <Flex wrap="nowrap" justify="between">
@@ -216,10 +225,8 @@ const Node = React.memo(
                   ↑ {totalUpload} ↓ {totalDownload}
                 </Text>
                 <Text size="1" className="md:block hidden" color="gray">
-                  {basic.traffic_limit_type &&
-                    basic.traffic_limit_type.charAt(0).toUpperCase() +
-                      basic.traffic_limit_type.slice(1)}
-                  ({formatBytes(basic.traffic_limit)})
+                  {modeLabel}
+                  ({trafficBytes(basic.traffic_limit)})
                 </Text>
               </Flex>
             </Flex>
@@ -259,14 +266,9 @@ const Node = React.memo(
           </Flex>
           {basic.traffic_limit > 0 && isMobile && (
             <UsageBar
-              label={`${basic.traffic_limit_type && basic.traffic_limit_type.charAt(0).toUpperCase() + basic.traffic_limit_type.slice(1)}(${formatBytes(basic.traffic_limit)})`}
+              label={`${modeLabel}(${trafficBytes(basic.traffic_limit)})`}
               max={Infinity}
-              value={getTrafficPercentage(
-                liveData.network.totalUp,
-                liveData.network.totalDown,
-                basic.traffic_limit,
-                basic.traffic_limit_type ?? "sum",
-              )}
+              value={usage}
             />
           )}
           <Flex justify="between" hidden={isMobile}>
